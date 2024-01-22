@@ -44,7 +44,7 @@ world:instance_set_parent(instance, parent)
 
 ## 场景对象的销毁
 
-我们在介绍 [[Prefab]] 时介绍了如果删除 Entity 或一组 entity 实例。如果所删除的 entity 是一个场景对象，即包含有 scene 组件，那么它的所有子孙都会被删除。
+我们在介绍 [[Prefab]] 时介绍了如何删除 Entity 或一组 entity 的实例。如果被删除的 entity 是一个场景对象，即它包含有 scene 组件，那么它的所有子孙都会被删除。
 
 
 
