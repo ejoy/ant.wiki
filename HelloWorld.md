@@ -89,16 +89,16 @@ assert(ltask.call(ServiceWorld, "ping", "pong") == "pong")
 
 如果你的游戏足够复杂，必然涉及多个游戏场景和场景切换。如果将 world 视为场景的容器，那么切换场景就需要一个新的 world 。
 
-固然，world 本身被设计成可以在同一个虚拟机内有多份。但 Ant 的其它功能在实现时大多假定只有一个 world ，所以目前，尚不支持同时存在两个 world 。所以，`ant.window` 这个包提供了 reboot 方法，它会关闭销毁前一个 world ，并创建一个新的 world 顶替它。reboot 和 start 一样，也需要传入一个 feature 列表。如果你的新场景和老场景有所不同，那么这个 feature 列表中应该会有新场景所需的对应 feature 。
+固然，world 本身被设计成可以在同一个虚拟机内有多个实例。但 Ant 的其它功能在实现时大多假定只有一个 world ，所以目前，尚不支持同时存在两个 world 。`ant.window` 这个包提供了 reboot 方法，它会销毁前一个 world ，并创建一个新的 world 顶替它。reboot 和 start 一样，也需要传入一个 feature 列表。如果你的新场景和老场景有所不同，那么这个 新的 feature 列表中应该包含新场景所需的对应 feature 。
 
 如果你有一些状态需要从前一个 world 继承到后一个 world ，那么这些数据应该存放在 world 之外的地方。可以考虑以下方案：
 
-其一， `require` 和 `import_package` 引入的模块都是和 ecs 无关的。这些模块中的数据不会因为 world 销毁而消失。只有 `ecs.require` 引入的模块才会和 world 关联。
+方案一， `require` 和 `import_package` 引入的模块都是和 ecs 无关的。这些模块中的数据不会因为 world 销毁而消失。只有 `ecs.require` 引入的模块才会和 world 关联。
 
-其二，实现一个独立服务。该服务拥有完全独立的 Lua 虚拟机甚至执行线程，不会受 world 更替的影响。可以把需要继承的数据放在独立服务里，world 重启后，再通过 rpc 调用重建那些对应的状态。
+方案二，实现一个独立服务。该服务拥有完全独立的 Lua 虚拟机甚至执行线程，不会受 world 更替的影响。可以把需要继承的数据放在独立服务里，world 重启后，再通过 rpc 调用重建那些对应的状态。
 
-事实上，渲染底层和资源管理模块都在独立服务中，它们是由 `ant.window` 的 start 方法启动起来的。所以在 reboot 时，这些服务不受影响，就并不需要充值渲染底层的状态；前一个 world 所用到的渲染资源，也还存在于引擎的 Cache 中。
+事实上，渲染底层和资源管理模块都在独立服务中，它们是由 `ant.window` 的 start 方法启动起来的。所以在 reboot 时，这些服务不受影响。引擎没有重置渲染底层的状态，前一个 world 所用到的渲染资源，也还存在于引擎的 Cache 中。
 
-注：游戏界面 (rmlui) 也工作在独立服务中，它也不受 world 重启的影响。它和调试用的 imgui 不同，并非通过 feature 引入。
+注：游戏界面 (rmlui) 也工作在独立服务中，它也不受 world 重启的影响。它和调试用的 imgui 不同，游戏界面模块并非通过 feature 引入。
 
 
