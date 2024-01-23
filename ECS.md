@@ -61,7 +61,7 @@ import_package "ant.window".start {
     },
 }
 ```
-这段代码引入了 ant.window 这个包，并调用了包里的 start 方法。这个方法需要传入所需的特性列表，然后启动游戏。在这个特性列表中，类似 `ant.render` 的特性名就是指在 ant.render 包里定义的主特性，查看 `/pkg/ant.render/package.ecs` 可以找到这个特性的定义。
+这段代码引入了 ant.window 这个包，并调用了包里的 start 方法。这个方法需要传入所需的特性列表，然后创建了一个默认的 [世界](HelloWorld) 。在这个特性列表中，类似 `ant.render` 的特性名就是指在 ant.render 包里定义的主特性，查看 `/pkg/ant.render/package.ecs` 可以找到这个特性的定义。
 
 `ant.test.simple` 则是游戏的主逻辑，它也是一个特性，可以在 `/pkg/ant.test.simple/package.ecs` 找到其定义。这个特性里面定义了和游戏具体业务有关的 system 。
 
