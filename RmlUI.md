@@ -38,7 +38,7 @@
 
 ## 开启游戏界面
 
-`/test/rmlui` 是一个只有游戏界面的实例。在启动脚本 main.lua 中：
+`/test/rmlui` 是一个只有游戏界面的示例。在启动脚本 main.lua 中：
 
 ```lua
 import_package "ant.window".start {
