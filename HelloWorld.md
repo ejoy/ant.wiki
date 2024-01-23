@@ -58,7 +58,7 @@ start 的参数中 feature 列表，会传递给游戏主服务的启动流程�
 * ant.animation 动画。
 * ant.camera|camera_controller 预定义的摄像机控制器。一些简单的摄像机交互控制行为，用鼠标或触摸屏控制摄像机。复杂的游戏可能不会用上它，这个用于简单演示。
 * ant.shadow_bounding|scene_bounding 用于阴影的包围盒处理。
-* ant.imgui 用于调试的界面。这个是一个基于 imgui 这个库的界面系统，我们在写测试或工具时偏好使用它。但不推荐用于游戏界面。游戏界面有另外的 rmlui 可以使用。
+* ant.imgui 用于调试的界面。这个是一个基于 imgui 这个库的界面系统，我们在写测试或工具时偏好使用它。但不推荐用于游戏界面。游戏界面有另外的 [[RmlUI]] 可以使用。
 * ant.pipeline 引擎定义的 pipeline ，用来驱动整个 ecs 的行为。这是一个必选特性。
 * ant.sky|sky 天空盒。
 
@@ -99,6 +99,6 @@ assert(ltask.call(ServiceWorld, "ping", "pong") == "pong")
 
 事实上，渲染底层和资源管理模块都在独立服务中，它们是由 `ant.window` 的 start 方法启动起来的。所以在 reboot 时，这些服务不受影响。引擎没有重置渲染底层的状态，前一个 world 所用到的渲染资源，也还存在于引擎的 Cache 中。
 
-注：游戏界面 (rmlui) 也工作在独立服务中，它也不受 world 重启的影响。它和调试用的 imgui 不同，游戏界面模块并非通过 feature 引入。
+注：[游戏界面](RmlUI) 也工作在独立服务中，它也不受 world 重启的影响。它和调试用的 imgui 不同，游戏界面模块并非通过 feature 引入。
 
 
