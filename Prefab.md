@@ -91,7 +91,7 @@ data:
 ### tag
 预制件模块在加载 .prefab 文件后，会得到一个 entity 的实例化参数数组。用户在某些 api 中可以访问这个数组。但光用数组下标是不够的，我们可以给具体的某个 entity 模板起名字，方法就是加上 tag : name 这个字段。注：此处的 tag 不是 luaecs 中的 tag 。
 
-tag 用一个字符串标识 entity 。多个 entity 模板可以有相同的 tag ，应该把 tag 理解上某种删选器。在对应 api 中，可以取到 tag 名对应的数组，里面可以找到所有打上这个 tag 的 entity 模板。
+tag 用一个字符串标识 entity 。多个 entity 模板可以有相同的 tag ，应该把 tag 理解上某种筛选器。在对应 api 中，可以取到 tag 名对应的数组，里面可以找到所有打上这个 tag 的 entity 模板。
 
 ### mount
 这是用来表示场景树的。所有用 scene 这个 component 的 entity 模板都会存在于游戏场景中。游戏场景是用树结构表达的，每个节点都可以受一个父节点的 scene 的状态影响。mount 可以在实例化当前 entity 时，让它的 scene 的父亲指向同一个 prefab 中的另一个 entity 。注：父亲必须排在孩子的前面。
@@ -180,7 +180,7 @@ entities = prefab.tag['*']
 
 如果是由 `world:create_instance()` 实例化的一组 entity ，应该使用 `world:remove_instance()` 销毁。但你也可以单独用 `world:remove_entity()` 销毁其中的一部分。由于 entity 的 id 是唯一的，在修会后也不会被复用，所以即使用 `remove_entity` 先销毁了部分 entity ，再调用 `remove_instance` 也是安全的。即：同一个 entity id 可以被重复销毁。
 
-销毁 entity 也是异步的，当调用完 `remove_entity` 或 `remove_instance` 后，entity 并没有马上从 ecs 的 world 中抹掉。它们找当前帧的末尾才真正删除。如果你需要在 entity 真正被销毁时做一些事情，应该在你的 [[ECS]] 系统中添加一个叫做 `entity_remove` 的 stage ，在该 stage 中利用 `world:select "REMOVED component_name:in"` 删选出当前帧被删掉的组件，并做一些收尾的工作。
+销毁 entity 也是异步的，当调用完 `remove_entity` 或 `remove_instance` 后，entity 并没有马上从 ecs 的 world 中抹掉。它们到当前帧的末尾才真正删除。如果你需要在 entity 真正被销毁时做一些事情，应该在你的 [[ECS]] 系统中添加一个叫做 `entity_remove` 的 stage ，在该 stage 中利用 `world:select "REMOVED component_name:in"` 筛选出当前帧被删掉的组件，并做一些收尾的工作。
 
 这里的 REMOVED 和前面的 INIT 类似，但是引擎定义的 ecs tag 。所有在当前帧被移除的 entity 都拥有这个 tag 。所以，我们可以利用 select 函数在 `entity_remove` 阶段筛选出来。这一帧结束后，这个 tag 连同整个 entity 都会从 world 中消失，只有 entity 的 64 位 id 保留下来，不会被后来的 entity 复用。
 
