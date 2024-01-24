@@ -58,7 +58,7 @@ local iani = ecs.require "ant.anim_ctrl|state_machine"
 
 时间线 (timeline) 组件可以被附加在 entity 上，按时间管理一组动画控制操作。一般不会在运行时构造时间线，而是通过编辑器制作在预制件中。
 
-播放 timeline 的 api （在 `ant.timeline|timeline` 中）和播放关键帧动画的 api 接口非常类似。但 timeline 可以将关键帧动画、材质动画、特效发射器、声音等等放在一个时间轴上统一管理。我们可以在编辑器中把这些控制逻辑变成数据持久化在预制件中，从而简化了动画控制的过程。
+播放 timeline 的 api （在 `ant.timeline|timeline` 中）和播放关键帧动画的 api 接口非常类似。但 timeline 可以将关键帧动画、材质动画、特效发射器 [[Effect]] 、声音等等放在一个时间轴上统一管理。我们可以在编辑器中把这些控制逻辑变成数据持久化在预制件中，从而简化了动画控制的过程。
 
 
 
