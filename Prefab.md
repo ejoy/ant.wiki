@@ -170,7 +170,7 @@ entities = prefab.tag['*']
 `world:create_instance()` 返回了一个 table ，里面有四个字段：
 
 * tag 在上面解释过，它是一组组 tag 集合，每个集合是一个 entity id 的数组。tag 可以是 .prefab 文件中为 entity 模板标记上的字符串，同一个 entity 模板可以有多个不同的 tag 。无论有没有标记特别的 tag ，引擎都会为每个 entity 模板标记一个叫做 * 的 tag 。
-* group 是一个可选数字 id ，默认为 0 。Ant 引擎会给每个 entity 创建时都分配一个分组（之后不能修改），有很多功能都可以以分组形式工作，这在管理场景中有海量 entity 时费用有用。我们可以在这里为预制件中每个 entity 指定一个 group id 。
+* group 是一个可选数字 id ，默认为 0 。Ant 引擎会给每个 entity 创建时都分配一个分组（之后不能修改），有很多功能都可以以 [[Group]] 形式工作，这在管理 [[Scene]] 中有海量 entity 时非常有用。我们可以在这里为预制件中每个 entity 指定一个 group id 。
 * noparent 没有被 mount 到其它 entity 上的 entity 都被归在这个集合下。换句话说，它记录了这个预制件实例化后的根节点。
 * proxy 上面提到，我们可以为这个预制件实例化过程添加一个带有 on_ready 组件的动态 entity 。proxy 指的就是它。
 
