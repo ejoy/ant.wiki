@@ -55,7 +55,7 @@ start 的参数中 feature 列表，会传递给游戏主服务的启动流程�
 在这个实例中，还引用了一些引擎的基本功能：
 
 * ant.render 图形渲染器。除非你只是想测试一些命令行功能，否则一定会需要它。
-* ant.animation 动画。
+* ant.animation [动画](Animation)。
 * ant.camera|camera_controller 预定义的摄像机控制器。一些简单的摄像机交互控制行为，用鼠标或触摸屏控制摄像机。复杂的游戏可能不会用上它，这个用于简单演示。
 * ant.shadow_bounding|scene_bounding 用于阴影的包围盒处理。
 * ant.imgui 用于调试的界面。这个是一个基于 imgui 这个库的界面系统，我们在写测试或工具时偏好使用它。但不推荐用于游戏界面。游戏界面有另外的 [[RmlUI]] 可以使用。
