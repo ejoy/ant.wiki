@@ -203,7 +203,7 @@ data:
     type: spot
   visible: true
 ```
-和点光源相比，增加了 `inner_radian` 和 `outter_radian` 控制锥体的张角。
+和点光源相比，增加了 `inner_radian` 和 `outter_radian` 两个配置参数。
 
 ### 环境光
 
