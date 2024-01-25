@@ -40,4 +40,8 @@ Ant 是一个开源的游戏引擎。它是一个活跃的项目，仍在开发�
 
 [物理模拟](Physics)
 
+[渲染管线](RenderPipeline)
+
+[全局配置项](Settings)
+
 
