@@ -290,6 +290,8 @@ data:
 
 最终，在 C/C++ 系统 (`:system.render`) 中实现了 pipeline 中的 `render_submit` stage 。它是一个 C 函数，它依次处理所有的渲染队列 `render_args` 。处理每个队列时，都从 `render_object` 组件中筛选出对应队列所属的对象，翻译成图形指令，调用 bgfx api 提交给显卡。
 
+整个提交过程，不涉及任何 Lua 代码，也不需要任何 Lua 虚拟机中的数据结构。
+
 
 
 
