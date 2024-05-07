@@ -51,6 +51,12 @@ ANT_EDITOR=test/simple/
 
 同时，`tools/editor/` 和 `test/simple/` 两个目录下的 `.mount` 都会被加载。
 
+### 本地模式和运行模式的区别
+
+本地模式多用于开发。本地模式直接从本地文件系统读取文件，会根据需要调用外部工具编译 [[Asset]] 。本地模式中，引擎相关的 Lua 文件必须放在正确的路径中。
+
+运行模式多用于发布。运行模式只使用一个二进制执行文件即可运行，通过 [[VFS]] 读取游戏以及引擎的其它文件。运行模式自身无法编译 [[Asset]] ，它直接从 fileserver 或本地缓存中读取编译转换后的数据。可以通过打包模块将缓存中的数据打包为 zip 包，跟随引擎的二进制执行文件一起发布。
+
 ## 引擎的初始化
 
 如前文所述，和执行文件同目录的 `main.lua` （源码在 `runtime/common/main.lua`） 是引擎在本地模式下运行的第一个 Lua 程序。它会加载 `engine/console/bootstrap.lua` 并将命令行传入的 lua 程序名转发给它。而在运行模式下，不依赖额外的 main.lua ，直接加载已被编译进执行文件的 `engine/firmware/bootstrap.lua` 。
