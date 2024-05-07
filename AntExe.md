@@ -30,9 +30,30 @@ Ant 的文件系统可以放在本地，也可以通过网络映射。我们把�
 
 如果需要启动多份游戏，可以在项目目录下以本地模式启动一份文件服务器。然后以运行模式启动游戏则不受限制（甚至可以不在同一台机器上）。
 
+### 编辑器模式
+
+Ant 引擎为编辑器做了一些特殊化处理。本地模式下，如果项目名为 editor，就会变成编辑器模式。例如，以下启动方式会进入编辑器模式：
+
+```
+ant.exe tools/editor/main.lua test/simple/
+```
+编辑器模式相对于本地模式的特殊之处有：
+
+1. 定义了全局变量__ANT_EDITOR__为arg[1]，也就是第一个参数
+2. 将__ANT_EDITOR__指向的目录下的.mount也会被加载
+3. 资源编译不会缓存结果(资源编译后被修改，再次加载时，本地模式不会重新编译，编辑器模式则会)
+4. 可以读取资源的原始文件，而本地模式读取资源的原始文件会失败(因为已经被视为目录)
+
+上面的启动实例中，会设置有：
+```
+ANT_EDITOR=test/simple/
+```
+
+同时，`tools/editor/` 和 `test/simple/` 两个目录下的 `.mount` 都会被加载。
+
 ## 引擎的初始化
 
-如前文所述，`runtime/common/main.lua` 是引擎运行的第一个 Lua 程序。它会加载 `engine/firmware/bootstrap.lua` 并将命令行传入的 lua 程序名转发给它。
+如前文所述，和执行文件同目录的 `main.lua` （源码在 `runtime/common/main.lua`） 是引擎在本地模式下运行的第一个 Lua 程序。它会加载 `engine/firmware/bootstrap.lua` 并将命令行传入的 lua 程序名转发给它。而在运行模式下，不依赖额外的 main.lua ，直接加载已被编译进执行文件的 `engine/firmware/bootstrap.lua` 。
 
 如果运行在本地模式下，我们必须保证当前目录的位置，让 `engine/firmware/bootstrap.lua` 是合法的路径。你可以额外编写 shell 脚本在启动执行文件前把进程的当前路径切换到正确的路径下，这通常相对于执行文件的目录 `../../../` ；也可以自定义启动文件 main.lua ，在里面使用内置的 `bee.filesystem` 模块。
 
