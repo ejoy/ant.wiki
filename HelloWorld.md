@@ -101,4 +101,8 @@ assert(ltask.call(ServiceWorld, "ping", "pong") == "pong")
 
 注：[游戏界面](RmlUI) 也工作在独立服务中，它也不受 world 重启的影响。它和调试用的 imgui 不同，游戏界面模块并非通过 feature 引入。
 
+## 更多细节
+
+从运行 Ant 引擎的执行文件到把引擎加载完毕运行游戏，如果想了解这个过程的更多实现细节可以阅读 [Ant 主程序](AntExe) 。
+
 
