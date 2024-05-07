@@ -53,13 +53,13 @@ ANT_EDITOR=test/simple/
 
 ## 引擎的初始化
 
-如前文所述，和执行文件同目录的 `main.lua` （源码在 `runtime/common/main.lua`） 是引擎在本地模式下运行的第一个 Lua 程序。它会加载 `engine/firmware/bootstrap.lua` 并将命令行传入的 lua 程序名转发给它。而在运行模式下，不依赖额外的 main.lua ，直接加载已被编译进执行文件的 `engine/firmware/bootstrap.lua` 。
+如前文所述，和执行文件同目录的 `main.lua` （源码在 `runtime/common/main.lua`） 是引擎在本地模式下运行的第一个 Lua 程序。它会加载 `engine/console/bootstrap.lua` 并将命令行传入的 lua 程序名转发给它。而在运行模式下，不依赖额外的 main.lua ，直接加载已被编译进执行文件的 `engine/firmware/bootstrap.lua` 。
 
-如果运行在本地模式下，我们必须保证当前目录的位置，让 `engine/firmware/bootstrap.lua` 是合法的路径。你可以额外编写 shell 脚本在启动执行文件前把进程的当前路径切换到正确的路径下，这通常相对于执行文件的目录 `../../../` ；也可以自定义启动文件 main.lua ，在里面使用内置的 `bee.filesystem` 模块。
+如果运行在本地模式下，我们必须保证当前目录的位置，让 `engine/console/bootstrap.lua` 是合法的路径。你可以额外编写 shell 脚本在启动执行文件前把进程的当前路径切换到正确的路径下，这通常相对于执行文件的目录 `../../../` ；也可以自定义启动文件 main.lua ，在里面使用内置的 `bee.filesystem` 模块。
 
 例如，可以参考 vaststars 项目的启动文件处理方法：https://github.com/ejoy/vaststars/blob/master/clibs/bootstrap.lua#L54-L61
 
-默认的启动脚本 main.lua 会将命令行参数中的文件名转发给 `engine/firmware/bootstrap.lua` ，这个文件所在的目录会被当做项目的根目录。如果的启动流程会切换当前路径，注意这个文件最好使用绝对路径，或在你自定义的启动流程中做做正确的转换，让引擎可以计算出正确的项目根目录。
+默认的启动脚本 main.lua 会将命令行参数中的文件名转发给 `engine/console/bootstrap.lua` ，这个文件所在的目录会被当做项目的根目录。如果的启动流程会切换当前路径，注意这个文件最好使用绝对路径，或在你自定义的启动流程中做做正确的转换，让引擎可以计算出正确的项目根目录。
 
 以下有一个简易的游戏项目启动脚本可供参考。假设游戏项目完全由 Lua 编写，没有任何 C 代码，那么你不需要编写额外的构建脚本，把游戏项目放在和 ant 同级的目录下。在游戏目录下运行这个脚本，它会先用 `realpath` 计算出当前目录下 `main.lua` 的完整路径，并将当前目录切换到 `../lua` 并运行 `../ant/bin/mingw/release/ant.exe` 传入带有完整路径的 main.lua 。
 
@@ -74,9 +74,46 @@ cd $ANT
 $ANTBIN $STARTUP
 ```
 
-### VFS 启动
+### vfs c模块
 
-[[VFS]] 有一套自己的路径映射规则，以实现 Mod 特性，并支持 [[Asset]] 的自动编译。
+这是一个特殊的c模块，它已经被硬编码了在调用luaL_openlibs时加载，所以所有的lua vm在加载第一个lua脚本前，vfs模块就已经被加载。它主要实现了两个特性：
+1. 定义了全局变量__ANT_RUNTIME__，它会在本地模式为nil，运行模式为true。因为每个lua vm都会加载vfs模块，所以你可以在任何lua代码里使用__ANT_RUNTIME__来判断现在运行在哪个模式。
+2.实现了一个简易的vfs.read, 并用vfs.read重新实现了loadfile,dofine,package。
+
+ant中处理io.open其余的文件io函数都是使用vfs路径，vfs c模块就是用零依赖的情况下实现这一特性(部分)。具体如下：
+1. 本地模式，会将第一个"/"去掉然后作为localfs路径使用。dofile "/xx/xx.lua" 会加载ant目录下的xx/xx.lua。（因为当前目录已经是ant根目录）
+2. 运行模式，可以加载/engine/firmware/目录下的文件。/engine/firmware/目录下的文件都已经被编译到exe里，所以vfs可以利用firmware模块加载它。
+
+它会用来加载ant的初始化代码，ltask初始化代码以及IO服务等，以用来初始化一个功能能强大的vfs函数（例如包含网络请求，读取zip包，资源惰性编译等等）。
+
+### ltask
+
+Ant 引擎工作在 [[ActorModel]] 下，这是由 ltask 实现的。引擎在 `engine/firmware/bootstrap.lua` 中会启动 ltask ，加载必要的服务：io 、timer、logger 。
+
+其中，所有的 [[VFS]] 请求都会通过 io 服务，包括引擎自身的代码；timer 和 logger 时 ltask 必要的基础设施。
+
+命令行传入的 lua 文件将以一个服务的形式启动，所以你可以在这个文件中使用 ltask 的 api 。
+
+ltask的启动脚本中会为每个ltask的服务(除了个别特殊的服务例如IO服务)注册vfs系列的函数包括vfs.read,vfs.list,vfs.type等，这些vfs函数实际上都是转发给IO服务处理。其中vfs.read会覆盖vfs c模块中注册的简易版vfs.read。
+
+### IO服务
+
+本地模式的IO服务是`/engine/console/io.lua`,运行模式的IO服务是`/engine/firmware/io.lua`。它们的主要目的都为ltask其他服务提供vfs.read,vfs.list,vfs.type等函数的支持。但基于两个模式的不同特性和需求，支持的功能又大有不同。本地模式和运行模式大多数差异也是来自于IO服务。
+
+运行模式：会依次在本地目录，zip包，文件服务器查找所需文件。从文件服务器获取的文件会缓存在本地目录。运行模式的IO服务没有编译资源的功能，但可以让文件服务器编译。
+本地模式：不依赖文件服务器，会直接读取引擎和项目目录的文件，也提供了资源编译的功能。
+
+### vfs lua模块
+
+相对于vfs c模块，lua模块实现了完全的 [[VFS]] 特性。[[VFS]] 有一套自己的路径映射规则，以实现 Mod 特性，并支持 [[Asset]] 的自动编译。它被使用在：
+
+1. 本地模式的IO服务。
+2. 文件服务器，运行模式的IO服务依赖文件服务器获得 [[VFS]] 的特性。
+3. 一些需要直接访问资源或者文件的工具，例如filepack利用它把指定的项目的所有文件和资源编译并打包成为一个zip。
+
+vfs lua模块实现了两个vfs的对象std和tiny。考虑资源编译的情形，资源编译的模块也需要使用vfs对象，但它不能用标准的vfs，因为vfs在正常情况下已经把资源视为了目录，而资源编译又需要读取资源文件本身。所以就有了介于c vfs和std vfs之间的tiny vfs。
+
+### VFS启动
 
 在本地模式启动时，会初始化 `ant.vfs` 这个 [[Package]] 中的 mount 子模块 ( 代码位于 `pkg/ant.vfs/mount.lua` ) 。它会做一些默认的路径映射，也可以在项目根目录下放置一个 [[DataList]] 格式的 `.mount` 文件改写默认规则。
 
@@ -88,14 +125,6 @@ mount:
     /        %project%
     /        %project%/mod
 ```
-
-### ltask
-
-Ant 引擎工作在 [[ActorModel]] 下，这是由 ltask 实现的。引擎在 `engine/firmware/bootstrap.lua` 中会启动 ltask ，加载必要的服务：io 、timer、logger 。
-
-其中，所有的 [[VFS]] 请求都会通过 io 服务，包括引擎自身的代码；timer 和 logger 时 ltask 必要的基础设施。
-
-命令行传入的 lua 文件将以一个服务的形式启动，所以你可以在这个文件中使用 ltask 的 api 。
 
 
 
