@@ -136,7 +136,7 @@ mount:
 
 #### 本地模式：
 
-1. `clibs/vfs/vfs.cpp` luaL_openlibs会加载 vfs c 模块。
+1. `clibs/vfs/vfs.cpp` `luaL_openlibs` 会加载 vfs c 模块。
 2. `runtime/common/runtime.cpp`里的内嵌 lua。
 3. `!main.lua` 加载和 ant.exe 同目录的 main.lua。
 4. `/engine/console/bootstrap.lua` 真正的初始化起点。
