@@ -141,9 +141,9 @@ mount:
 3. `!main.lua` 加载和 ant.exe 同目录的 main.lua。
 4. `/engine/console/bootstrap.lua` 真正的初始化起点。
 5. `/engine/firmware/ltask.lua` 初始化 ltask。
-6. `/engine/firmware/ltask_root.lua` root服务。
+6. `/engine/firmware/ltask_root.lua` root 服务。
 7. `/engine/console/io.lua` io 服务。
-8. `/pkg/ant.vfs/**` io服务会加载 vfs lua 模块。
+8. `/pkg/ant.vfs/**` io 服务会加载 vfs lua 模块。
 9. `/main.lua` 作为一个 ltask 服务被加载。
 
 #### 运行模式：
