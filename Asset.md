@@ -95,7 +95,7 @@ gltf 格式其实包罗万象，它不仅仅用来表示模型，还可以描述
 
 所以，glb 在编译时，会被资产编译工具展开成一个目录，把里面的数据分别提取出来，存在不同的文件中。在游戏运行时，就像上面贴图的例子中，一张图片变成了两个文件那样，一个 glb 源文件会变成更多的文件，存放在 .glb 的同名目录下。
 
-而 .patch 指的是对这个目录的加工。所以在 .glb 编译完成后，.patch 会触发进一步的编译过程。这里的 patch 文件的功能是修正前一步 glb 编译结果目录中的那个 `animations/animation.ozz` 文件。这个文件也是一个 datalist 格式的文本，而所有 datalist 都是树结构的，此处的 `path: /animations` 指定的是这个 datalist 文件对应的树结构中的一个节点。接下来的 value 字段指，需要把这个节点的内容替换 (replace) 为 `work: /pkg/ant.test.simple/resource/miner.bin` 。
+而 .patch 指的是对这个目录的加工。所以在 .glb 编译完成后，.patch 会触发进一步的编译过程。这里的 patch 文件的功能是修正前一步 glb 编译结果目录中的那个 `animations/animation.ozz` 文件。这个文件也是一个 datalist 格式的文本，而所有 datalist 都是树结构的，此处的 `path: /animations` 指定的是这个 datalist 文件对应的树结构中的一个节点。接下来的 value 字段中的 `$path ./miner.bin` 会先用源文件所在路径和后面的 `./miner.bin` 合并计算出绝对路径，然后把这个节点的内容替换 (replace) 为 `work: /pkg/ant.test.simple/resource/miner.bin` 。
 
 最终，资产编译模块，将 miner-1.glb 和 miner-1.glb.patch 两个文件编译成了一个目录：
 ```
