@@ -85,7 +85,7 @@ file: animations/animation.ozz
 op: replace
 path: /animations
 value:
-  work: /pkg/ant.test.simple/resource/miner.bin
+  work: $path ./miner.bin
 ```
 它的工作原理比上面的材质编译略复杂一些，这里大略写一下细节供感兴趣的同学了解：
 
