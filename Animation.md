@@ -38,7 +38,7 @@ local imodifier = ecs.require "ant.modifier|modifier"
 
 ## 播放关键帧动画
 
-通过 `inst = world:create_instance()` 实例化预制件，用 `inst.anim_ctrl[1]` 就能找到包含动画控制器的 entity 。一个预制件只会有一个动画控制器，所以这里写的是 `[1]`。
+通过 `world:create_instance()` 实例化预制件，在 `on_ready` 回调中，用 `inst.tag.animation[1]` 就能找到包含动画控制器的 entity 。一个预制件只会有一个动画控制器，所以这里写的是 `[1]`。
 
 动画控制器组件内包含有这个预制件里所有的预制关键帧动画数据，存放在以字符串名字索引的表内。我们不需要关心它的内部数据结构，而只需要使用这个模块：
 ```lua
