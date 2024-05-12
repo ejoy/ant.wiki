@@ -95,3 +95,23 @@ vfs 的所有 IO 访问都是通过一个独立线程（准确的说是 ltask �
 由于游戏的运行框架基于 ltask ，这是一个类似 skynet 的 Actor 框架。IO 服务就是 ltask 中的一个服务，而 ltask 本身也基于大量的 Lua 代码，而源代码存在于 vfs 中。这又是一个先有鸡还是先有蛋的问题。vfs 运行时依赖 ltask ，ltask 的实现依赖 vfs 。所以，vfs 的启动被分为两个不同的阶段，在自举阶段，IO 线程可以不通过 ltask 和外部交换信息，而有独有的一套专门为它服务的 channel 通讯机制；到了正常运行阶段，它被自己切换为一个 ltask 服务，再通过常规的 ltask 消息工作。
 
 虽然 vfs 的这些部分相当复杂，可能还有潜在的 bug 。但一般使用者并不需要了解细节。
+
+# api
+
+通常我们并不需要直接从 vfs 中读取文件，大多数情况应该使用 [[Asset]] 的抽象层。但有时，还是需要从 vfs 中直接读取文件。这需要：
+
+```lua
+local vfs = require "vfs"
+```
+
+vfs 模块在 [引擎初始化阶段](https://github.com/ejoy/ant/blob/master/engine/firmware/ltask_initservice.lua) 就被加载，最常用的 api 是 `vfs.read(path)` ，它会返回一个 lightuserdata ，引用一个内存文件对象。它需要用 fastio 模块进一步读取其中的数据。
+
+如果需要遍历 vfs 的目录结构，则可以使用 filesystem 模块：
+```lua
+local fs = require "filesystem"
+```
+
+具体 api 可以 [参考源码](https://github.com/ejoy/ant/blob/master/engine/filesystem.lua)，或参考引擎 [内置的 webserver 的实现](https://github.com/ejoy/ant/blob/master/pkg/ant.webserver/webvfs.lua) 。
+
+
+
