@@ -113,5 +113,26 @@ local fs = require "filesystem"
 
 具体 api 可以 [参考源码](https://github.com/ejoy/ant/blob/master/engine/filesystem.lua)，或参考引擎 [内置的 webserver 的实现](https://github.com/ejoy/ant/blob/master/pkg/ant.webserver/webvfs.lua) 。
 
+# 配置 VFS
 
+在项目本地路径的根上可选配置一个 `.mount` 文件，它可以用来配置本地路径到 vfs 路径的对应关系。例如：
+```
+mount:
+    /engine/ %engine%/engine
+    /pkg/    %engine%/pkg
+    /        %project%
+```
 
+这个配置文件会将
+
+* 引擎目录（%engine%）下的 engine 子目录映射为 vfs 的 /engine/ 。
+* 引擎目录下的 pkg 子目录映射为 vfs 的 /pkg/ 。
+* 项目目录（%project%）的根目录映射为 vfs 的 / 。
+
+vfs 有三组控制选项，分别为 whitelist block 和 ignore 。
+
+* whitelist 是一组后缀名，只有带有这些后缀名的文件才能进入 vfs 。
+* block 是一组路径，这些路径不会进入 vfs 。
+* ignore 是一组路径，这些路径将忽略 vfs 的 whitelist 规则，让其下所有文件都进入 vfs ，且不会进行资产编译转换流程。
+
+预设的 whitelist 有 ant prefab ecs lua html css efk ttf otf ttc bank state varyings atlas 。可以在项目本地路径根上的 `.vfsignore` 文件中增加配置。在 `.vfsignore` 中还可以配置 block 和 ignore 路径。
