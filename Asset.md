@@ -28,7 +28,8 @@ colorspace: sRGB        # 一般使用 sRGB ，少数情况使用 linear ，未�
 compress:               # 发布时如何压缩图片，根据不同平台有不同配置
     android: ASTC6x6    # ASTC4x4 到 ASTC12x12 压缩比上升，同时质量有更大的损失
     ios: ASTC6x6
-    windows: BC3        # 不压缩可以用 RGBA8 ，BC3 为 R5G6B5A8 ，还可以选择动态调节每通道 bit 数的 BC7 。对于双通道可用 BC5 ，单通道使用 BC4 ……
+    windows: BC3        # BC3 为 R5G6B5A8 ，还可以选择动态调节每通道 bit 数的 BC7 。对于双通道可用 BC5 ，单通道使用 BC4 ……
+# format : RGBA8        # 不填 compress 则需要定义格式
 noresize: true          # 不要改变原始图片尺寸
 normalmap: false        # 并非法线图
 path: ../../../images/icons/item/solar-panel.png    # 图片原始文件的位置
