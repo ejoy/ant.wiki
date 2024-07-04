@@ -24,20 +24,22 @@ Ant 并没有一个 All in One 的开发工具，可以用来生成一切引擎�
 
 引擎无法直接使用这些通用格式，因为还缺少一些信息。我们需要额外构造一个 .texture 文件。可以手写，也由可以工具生成。这是一个 [[DataList]] 格式的文本文件。下面是一个名为 solar-panel.texture 的贴图文件示例：
 ```
-colorspace: sRGB
-compress:
-    android: ASTC6x6
+colorspace: sRGB        # 一般使用 sRGB ，少数情况使用 linear ，未来还会支持 HDR
+compress:               # 发布时如何压缩图片，根据不同平台有不同配置
+    android: ASTC6x6    # ASTC4x4 到 ASTC12x12 压缩比上升，同时质量有更大的损失
     ios: ASTC6x6
-    windows: BC3
-noresize: true
-normalmap: false
-path: ../../../images/icons/item/solar-panel.png
-sampler:
-    MAG: LINEAR
+    windows: BC3        # 不压缩可以用 RGBA8 ，BC3 为 R5G6B5A8 ，还可以选择动态调节每通道 bit 数的 BC7 。对于双通道可用 BC5 ，单通道使用 BC4 ……
+noresize: true          # 不要改变原始图片尺寸
+normalmap: false        # 并非法线图
+path: ../../../images/icons/item/solar-panel.png    # 图片原始文件的位置
+sampler:                # 采样参数
+    MAG: LINEAR         # 采样方式 LINEAR POINT ANISOTROPIC
     MIN: LINEAR
-    U: WRAP
+    U: WRAP             # CLAMP MIRROR BORDER WRAP
     V: WRAP
-type: texture
+type: texture           # 贴图类型，通常为 texture
+#maxsize : 1024         # 可用来设置发布时的尺寸
+#mipmap : true          # 发布时生成 mipmap
 ```
 它描述了一张贴图，其数据内容存在于另一个 png 文件中。其余的贴图元信息引擎需要了解，但在 png 文件中没有。
 
