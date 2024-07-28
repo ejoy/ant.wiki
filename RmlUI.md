@@ -212,6 +212,12 @@ iRmlUi.onMessage(message_name, callback_function)
 
 只有一定需要和游戏主服务交换数据的场合，再使用 RPC 接口。
 
+### 消息过滤
+
+RmlUI 会过滤掉 touch 和 gesture 消息，但不会处理 mouse 和 key 消息。也就是说，如果你的游戏直接处理 mouse 消息，即使在 UI 层处理了点击事件 (gesture click) ，游戏依然会收到鼠标按钮消息。所以，在有 UI 的场合，尽可能使用 gesture 而不要直接使用鼠标消息。
+
+如果你想让 UI 透传消息，需要在对应的控件上标注 `pointer-events: none` 。
+
 ### 引用图片
 
 游戏界面默认只能引用 [[VFS]] 路径中的图片。这些图片由 [[Asset]] 管理，和游戏引擎的其它部分针对贴图管理的处理方式是一样的。你在游戏中使用了一张贴图，如果这张贴图被游戏界面引用，它在内存中是同一份实例。
