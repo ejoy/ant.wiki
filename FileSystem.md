@@ -72,8 +72,6 @@ fs.path(pathname)
   -- 返回 path
   -- 从字符串或 path 构造 path 对象
 
--- TODO: 以下代补完
-
 fs.exists(path)
   -- 返回 boolean
   -- 判断文件是否存在
