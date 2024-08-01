@@ -83,4 +83,5 @@ fs.is_directory(path)
 fs.pairs(path)
   -- 遍历目录
   -- 例：遍历根目录 for filepath, attr in fs.pairs "/" do
+  -- attr:is_directory() 等价于 fs.is_directory(path) ，但更高效。
 ```
