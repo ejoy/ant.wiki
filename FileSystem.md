@@ -83,8 +83,4 @@ fs.is_directory(path)
 fs.pairs(path)
   -- 遍历目录
   -- 例：遍历根目录 for filepath, attr in fs.pairs "/" do
-
-fs.pairs_r(path)
-  -- 递归遍历目录
-  -- 同 pairs ，但会递归遍历子目录。迭代器会返回所有子目录下的文件以及子目录本身。
 ```
