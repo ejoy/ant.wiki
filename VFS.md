@@ -104,6 +104,8 @@ vfs 的所有 IO 访问都是通过一个独立线程（准确的说是 ltask �
 local vfs = require "vfs"
 ```
 
+详细 API 见 [[FileSystem]] 。
+
 vfs 模块在 [引擎初始化阶段](https://github.com/ejoy/ant/blob/master/engine/firmware/ltask_initservice.lua) 就被加载，最常用的 api 是 `vfs.read(path)` ，它会返回一个 lightuserdata ，引用一个内存文件对象。它需要用 fastio 模块进一步读取其中的数据。
 
 如果需要遍历 vfs 的目录结构，则可以使用 filesystem 模块：
