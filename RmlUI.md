@@ -206,6 +206,8 @@ iRmlUi.onMessage(message_name, callback_function)
 
 在游戏界面的 script 中，使用 `window.callMessage()` 或 `window.sendMessage()` 向游戏场景推送消息。
 
+如果需要从游戏场景向界面发送消息，可以反过来在界面的 script 中使用 `window.onMessage()` ，在场景中使用 `iRmlUi.callMessage()` 或 `iRmlUi.sendMessage()` 。
+
 另外，还可以直接在游戏界面的 script 中导入 ltask 模块，直接和其它服务通讯。游戏主服务并没有特别的限制，可以用它的名字 `ant.window|world` 查询到服务地址，然后就可以通过 ltask 的 api 通讯了。
 
 我们推荐，尽量把游戏界面内部的交互逻辑写在页面的 script 中。如果你只是需要两个页面之间交互，例如，点击一个页面上的按钮，打开另一个页面。不必把消息发送回游戏主服务，再由游戏主服务驱动游戏界面，直接在游戏界面服务中即可完成。
