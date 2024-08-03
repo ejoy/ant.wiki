@@ -40,7 +40,7 @@ path:is_relative()
 
 path:remove_filename()
   -- 返回 path
-  -- 去掉文件名。和 parent_path 不同在于，会保留最后的 / 。
+  -- 去掉文件名。和 parent_path 不同在于，会保留最后的 / 。parent_path 会复制一个path对象，remove_filename则是在原对象上修改。
   -- 例：assert(fs.path("a/abc.ext"):parent_path():string() == "a/")
 
 path:replace_filename(filename)
