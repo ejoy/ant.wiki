@@ -61,9 +61,9 @@ path:lexically_normal()
   -- 例2：assert(fs.path("a/b/c/../../d"):lexically_normal():string() == "a/d")
 
 -- path 支持的操作符
--- / 用路径分割符 / 连接两个 path
+-- / 用路径分割符 / 连接两个 path（它会确保不会引入多余的/, fs.path("a/") / "b" => "a/b", fs.path("a") / "b" => "a/b"）
 -- .. 直接连接两个 path
--- == 判断两个 path 是否相同（忽略大小写、忽略 / \ ）
+-- == 判断两个 path 是否相同（对path使用lexically_normal后，再判等）
 -- tostring ，path 可以用 tostring() 转换，支持 print 。
 ```
 
