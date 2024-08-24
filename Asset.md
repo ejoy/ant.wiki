@@ -283,5 +283,70 @@ state:
 
 材质文件更接近代码，是手工编写的。但有些 gltf 文件中也包含一些别的工具生成好的材质，编辑器可以通过 patch 机制替换为 Ant 引擎支持的材质，并引用其中的部分参数。
 
+## Patch
 
+Patch 是 [[Asset]] 机制的一部分。但多用于修改材质。例如，当你需要以半透明方式渲染一个已经制作好的 prefab ，就需要定义一个半透明材质：在 state 中设置 `BLEND: ALPHA` 。因为引擎暂时不提供运行时修改材质的 state 的方法，所以必须离线生成。一般，我们可以复制一份 prefab ，并添加一项。
 
+例如，有一个 floor.glb 文件，系统默认生成了 /mesh.prefab 如下：
+```
+---
+data:
+  scene: {}
+policy:
+  ant.scene|scene_object
+---
+data:
+  material: $path materials/Material.material
+  mesh: $path meshes/Cube.002_P1.meshbin
+  scene: {}
+  visible: true
+  visible_masks: main_view|selectable|cast_shadow
+mount:
+  /scene/parent: 1
+policy:
+  ant.render|render
+tag:
+  Cube.037
+```
+我们可以看到，材质 material 并没有直接写在这个文件中，而是引用了内部的 `materials/Material.material` 。而它也是一个目录，真正的数据在 `materials/Material.material/source.ant` 。
+
+这个文件的后半段（我们关心的 state 部分）是这样的：
+```
+state:
+  ALPHA_REF: 0
+  CULL: CCW
+  DEPTH_TEST: GREATER
+  MSAA: true
+  WRITE_MASK: RGBAZ
+```
+
+我们需要先复制一个 mesh.prefab ，叫做 trans.prefab 。同时复制 `materials/Material.material` 生成一个 ``materials/Material_trans.material` 。然后在 ``materials/Material_trans.material` 的 state 字段添加一项 `BLEND: ALPHA`。另外，需要添加 `render_layer: translucent` 。
+
+这一系列工作可以通过增加一个 `floor.glb.patch` ，剩下的工作让系统自动完成。这个 .patch 可以写成：
+```
+---
+file: mesh.prefab
+op: copyfile
+path: trans.prefab
+---
+file: materials/Material.material
+op: copyfile
+path: materials/Material_trans.material
+---
+file: trans.prefab
+op: replace
+path: /2/data/material
+value: materials/Material_trans.material
+---
+file: trans.prefab
+op: add
+path: /2/data/render_layer
+value: translucent
+---
+file: materials/Material_trans.material
+op: add
+path: /state/BLEND
+value: ALPHA
+```
+
+以上是介绍原理。这个过程比较麻烦，推荐使用编辑器的对应功能，或是写一个自动化脚本为所有需要的 glb 文件自动添加。
