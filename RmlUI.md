@@ -28,7 +28,7 @@
 
 第一，重新设计了 Lua 脚本和相应的接口。
 
-第二，css 排版，使用了 [Yoga](https://github.com/facebook/yoga) 以支持更严格的 css 语法，去掉了 RmlUI 自行实现的部分。注：在分叉时，RmlUI 的排版部分相当简陋，现在的官方版本要完善很多。
+第二，css 排版，使用了 [Yoga](https://github.com/facebook/yoga) 以支持更严格的 css 语法，去掉了 RmlUI 自行实现的部分。注：在分叉时，RmlUI 的排版部分相当简陋，现在的官方版本要完善很多。注：Yoga 支持 flex 排版，不支持 grid 。
 
 第三，去掉了 RmlUI 中大量（和 css 无关）的独有特性以及内置控件。
 
